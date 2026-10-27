@@ -165,5 +165,4 @@ const employee = {
     expect(body.data).toHaveLength(0);
     expect(body.meta.total).toBe(0);
   });
-
 });
