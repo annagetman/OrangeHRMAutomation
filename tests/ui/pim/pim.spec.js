@@ -1,0 +1,95 @@
+import { test, expect } from "../../../fixtures/test";
+
+test.describe("PIM page verification", () => {
+  test.beforeEach(async ({ loginPage, pimPage }) => {
+    await loginPage.open();
+    await loginPage.login("Admin", "admin123");
+    await pimPage.openPIM();
+
+    await expect(
+      pimPage.page.getByRole("heading", {
+        level: 5,
+        name: "Employee Information",
+      }),
+    ).toBeVisible();
+  });
+
+  test("Verify UI PIM page", async ({ pimPage }) => {
+    const expectedPIMNavItem = [
+      "Configuration",
+      "Employee List",
+      "Add Employee",
+      "Reports",
+    ];
+
+    const expectedTableHeaders = [
+      "Id",
+      "First (\x26 Middle) Name",
+      "Last Name",
+      "Job Title",
+      "Employment Status",
+      "Sub Unit",
+      "Supervisor",
+      "Actions",
+    ];
+
+    await expect(pimPage.pimHeading).toBeVisible();
+
+    for (const title of expectedPIMNavItem) {
+      await expect(pimPage.getPIMNavItems(title)).toBeVisible();
+    }
+
+    for (const header of expectedTableHeaders) {
+      await expect(pimPage.getPIMColumnHeader(header)).toBeVisible();
+    }
+  });
+
+  test("Create employee and verify generated ID", async ({ pimPage }) => {
+    await pimPage.addButton.click();
+    await expect(
+      pimPage.page.getByRole("heading", { level: 6, name: "Add Employee" }),
+    ).toBeVisible();
+    await pimPage.firstNameAddEmployeeInput.fill("Hanna");
+    await pimPage.middleNameAddEmployeeInput.fill("Middle");
+    await pimPage.lastNameAddEmployeeInput.fill("Hetman");
+    const addedEmployeeId =
+      await pimPage.employeeIdAddEmployeeInput.inputValue();
+
+    await pimPage.clickSaveButton("Add Employee");
+    await expect(
+      pimPage.page.getByRole("heading", { level: 6, name: "Personal Details" }),
+    ).toBeVisible();
+
+    await expect(pimPage.employeeIdPersonalDetailsInput).toHaveValue(
+      addedEmployeeId,
+    );
+    await expect(pimPage.employeeNamePersonalDetailsInput).toHaveValue("Hanna");
+    await expect(pimPage.employeeMiddleNamePersonalDetailsInput).toHaveValue(
+      "Middle",
+    );
+    await expect(pimPage.employeeLastNamePersonalDetailsInput).toHaveValue(
+      "Hetman",
+    );
+
+    await pimPage.employeeListPIMHeaderTab.click();
+
+    await pimPage.employeeIdInput.fill(addedEmployeeId);
+    await pimPage.searchButton.click();
+
+    await pimPage.verifyEmployeeInTable({
+      id: addedEmployeeId,
+      firstAndMiddleName: "Hanna Middle",
+      lastName: "Hetman",
+    });
+  });
+
+    test("Search employee by incorrect ID", async ({ pimPage }) => {
+      await pimPage.searchEmployee("999999");
+      
+    const notification = pimPage.page
+      .getByText("No Records Found", { exact: true })
+      .first();
+    await expect(notification).toContainText("No Records Found");
+    await pimPage.verifyEmptyEmployeeList();
+  });
+});
