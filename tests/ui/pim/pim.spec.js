@@ -83,9 +83,9 @@ test.describe("PIM page verification", () => {
     });
   });
 
-    test("Search employee by incorrect ID", async ({ pimPage }) => {
-      await pimPage.searchEmployee("999999");
-      
+  test("Search employee by incorrect ID", async ({ pimPage }) => {
+    await pimPage.searchEmployee("999999");
+
     const notification = pimPage.page
       .getByText("No Records Found", { exact: true })
       .first();

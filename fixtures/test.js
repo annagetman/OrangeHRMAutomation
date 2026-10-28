@@ -5,10 +5,10 @@ import { PIMPage } from "../pages/PIMPage";
 import { PIMApiClient } from "../api/clients/PIMApiClient";
 
 export const test = base.extend({
-    loginPage: async ({ page }, use) => {
-        await use(new LoginPage(page));
-    },
-      dashboardPage: async ({ page }, use) => {
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  dashboardPage: async ({ page }, use) => {
     await use(new DashboardPage(page));
   },
   pimPage: async ({ page }, use) => {
@@ -18,8 +18,8 @@ export const test = base.extend({
     await use(new BasePage(page));
   },
   pimApi: async ({ page }, use) => {
-  await use(new PIMApiClient(page.request));
-},
+    await use(new PIMApiClient(page.request));
+  },
 });
 
 export { expect };
