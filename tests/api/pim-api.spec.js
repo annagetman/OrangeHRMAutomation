@@ -15,10 +15,16 @@ test.describe("PIM API", () => {
       lastName: "Hetman",
       employeeId: String(Date.now()).slice(-6),
     };
+
     let empNumber;
+
     try {
       const response = await pimApi.createEmployee(employee);
       const body = await response.json();
+
+      expect(response.status()).toBe(200);
+
+      empNumber = body.data.empNumber;
 
       expect(response.status()).toBe(200);
       expect(body.data.firstName).toBe(employee.firstName);
@@ -87,8 +93,7 @@ test.describe("PIM API", () => {
       expect(createResponse.status()).toBe(200);
 
       const createdBody = await createResponse.json();
-      const empNumber = createdBody.data.empNumber;
-
+      empNumber = createdBody.data.empNumber;
       // Prepare updated data
       const updatedEmployee = {
         lastName: employee.lastName,
@@ -107,10 +112,8 @@ test.describe("PIM API", () => {
         empNumber,
         updatedEmployee,
       );
+
       const responseText = await updateResponse.text();
-
-      expect(updateResponse.status()).toBe(200);
-
       const updatedBody = JSON.parse(responseText);
 
       expect(updateResponse.status()).toBe(200);
@@ -218,14 +221,12 @@ test.describe("PIM API - Negative", () => {
 
     try {
       const createResponse = await pimApi.createEmployee(firstEmployee);
-
       expect(createResponse.status()).toBe(200);
 
       const createdBody = await createResponse.json();
       empNumber = createdBody.data.empNumber;
 
       const duplicateResponse = await pimApi.createEmployee(duplicateEmployee);
-
       const duplicateBody = await duplicateResponse.json();
 
       expect(duplicateResponse.status()).toBe(422);
@@ -263,21 +264,17 @@ test.describe("PIM API - Negative", () => {
     expect(updatedBody.error.data.invalidParamKeys).toContain("empNumber");
   });
 
-  test("Delete employee with invalid ID", async ({ pimApi }) => {
+  test("Delete employee with nonexistent ID", async ({ pimApi }) => {
     const nonexistentEmpNumber = 999999;
-
     const deleteResponse = await pimApi.deleteEmployee(nonexistentEmpNumber);
-
     const deleteBody = await deleteResponse.json();
-
-    console.log("Delete status:", deleteResponse.status());
-    console.log("Delete response:", JSON.stringify(deleteBody, null, 2));
 
     expect(deleteResponse.status()).toBe(404);
   });
 
- test("Search employee by incorrect ID API", async ({ pimApi }) => {
-    const response = await pimApi.searchEmployee("999999");
+  test("Search employee by incorrect ID API", async ({ pimApi }) => {
+    const employeeId = String(Date.now()).slice(-6);
+    const response = await pimApi.searchEmployee(employeeId);
     const body = await response.json();
 
     expect(response.status()).toBe(200);
