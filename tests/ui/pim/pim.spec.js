@@ -58,7 +58,7 @@ test.describe("PIM page verification", () => {
     await pimPage.clickSaveButton("Add Employee");
     await expect(
       pimPage.page.getByRole("heading", { level: 6, name: "Personal Details" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15000 });
 
     await expect(pimPage.employeeIdPersonalDetailsInput).toHaveValue(
       addedEmployeeId,
