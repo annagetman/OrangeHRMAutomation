@@ -97,7 +97,9 @@ export class PIMPage extends BasePage {
   }
 
   async openPIM() {
-    await this.pimMenuLink.click();
+    await this.page.getByRole("link", { name: "PIM" }).click();
+
+    await expect(this.page.getByRole("heading", { name: "PIM" })).toBeVisible();
   }
 
   getPIMNavItems(name) {

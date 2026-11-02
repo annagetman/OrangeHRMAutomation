@@ -1,3 +1,5 @@
+import { expect } from "@playwright/test";
+
 export class LoginPage {
   constructor(page) {
     this.page = page;
@@ -13,13 +15,14 @@ export class LoginPage {
     this.youtubeLink = page.locator('a[href*="youtube"]');
   }
 
-  async open() {
-    await this.page.goto("auth/login");
+async open() {
+  await this.page.goto("auth/login");
+  await expect(this.usernameInput).toBeVisible();
 }
 
-  async login(username, password) {
-    await this.usernameInput.fill(username);
-    await this.passwordInput.fill(password);
-    await this.loginButton.click();
-  }
+async login(username, password) {
+  await this.usernameInput.fill(username);
+  await this.passwordInput.fill(password);
+  await this.loginButton.click();
+}
 }

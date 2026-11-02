@@ -1,4 +1,5 @@
 import { test, expect } from "../../../fixtures/test";
+import { EmployeeFactory } from "../../../test-data/factories/employee.factory";
 
 test.describe("PIM page verification", () => {
   test.beforeEach(async ({ loginPage, pimPage }) => {
@@ -49,9 +50,14 @@ test.describe("PIM page verification", () => {
     await expect(
       pimPage.page.getByRole("heading", { level: 6, name: "Add Employee" }),
     ).toBeVisible();
-    await pimPage.firstNameAddEmployeeInput.fill("Hanna");
-    await pimPage.middleNameAddEmployeeInput.fill("Middle");
-    await pimPage.lastNameAddEmployeeInput.fill("Hetman");
+
+    const employee = EmployeeFactory.create({
+      middleName: "Middle",
+    });
+
+    await pimPage.firstNameAddEmployeeInput.fill(employee.firstName);
+    await pimPage.middleNameAddEmployeeInput.fill(employee.middleName);
+    await pimPage.lastNameAddEmployeeInput.fill(employee.lastName);
     const addedEmployeeId =
       await pimPage.employeeIdAddEmployeeInput.inputValue();
 
