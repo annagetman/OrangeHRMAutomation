@@ -24,7 +24,6 @@ export const test = base.extend({
     );
 
     const pimApi = new PIMApiClient(page.request);
-
     await use(pimApi);
   },
 
