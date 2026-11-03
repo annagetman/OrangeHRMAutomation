@@ -26,6 +26,10 @@ jobs:
 
       - name: Run Playwright tests
         run: npm test
+      - name: Check environment variables
+        run: |
+          if [ -z "$ADMIN_USERNAME" ]; then echo "ADMIN_USERNAME is missing"; else echo "ADMIN_USERNAME is set"; fi
+          if [ -z "$ADMIN_PASSWORD" ]; then echo "ADMIN_PASSWORD is missing"; else echo "ADMIN_PASSWORD is set"; fi
         env:
           ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
