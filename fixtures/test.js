@@ -11,33 +11,48 @@ export const test = base.extend({
     await use(new LoginPage(page));
   },
 
-  authenticatedPimApi: async ({ page, loginPage }, use) => {
-    if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
-      throw new Error("Admin credentials are missing in .env");
-    }
+authenticatedPimApi: async ({ page, loginPage }, use) => {
+  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+    throw new Error("Admin credentials are missing in .env");
+  }
 
-    await loginPage.open();
+  await loginPage.open();
 
-    await loginPage.login(
-      process.env.ADMIN_USERNAME,
-      process.env.ADMIN_PASSWORD,
-    );
+  await loginPage.login(
+    process.env.ADMIN_USERNAME,
+    process.env.ADMIN_PASSWORD
+  );
 
-    const pimApi = new PIMApiClient(page.request);
-    await use(pimApi);
-  },
+  // Wait until login is completed
+await page.waitForURL(/\/dashboard(\/|$)/);
+
+  console.log("Login successful:", page.url());
+
+  const pimApi = new PIMApiClient(page.request);
+
+  await use(pimApi);
+},
 
   createdEmployee: async ({ authenticatedPimApi }, use) => {
     const employee = EmployeeFactory.create();
 
+    // Setup: create employee
     const response = await authenticatedPimApi.createEmployee(employee);
 
     if (!response.ok()) {
-      throw new Error(`Failed to create employee: ${response.status()}`);
+      const errorBody = await response.text();
+
+      throw new Error(
+        `Failed to create employee: ${response.status()}, ${errorBody}`,
+      );
     }
 
     const body = await response.json();
-    const empNumber = body.data.empNumber;
+    const empNumber = body?.data?.empNumber;
+
+    if (empNumber == null) {
+      throw new Error("Employee ID was not returned by API");
+    }
 
     try {
       await use({
@@ -45,12 +60,15 @@ export const test = base.extend({
         empNumber,
       });
     } finally {
+      // Teardown: delete employee
       const deleteResponse =
         await authenticatedPimApi.deleteEmployee(empNumber);
 
       if (!deleteResponse.ok()) {
+        const errorBody = await deleteResponse.text();
+
         throw new Error(
-          `Failed to delete employee: ${deleteResponse.status()}`,
+          `Failed to delete employee ${empNumber}: ${deleteResponse.status()}, ${errorBody}`,
         );
       }
     }

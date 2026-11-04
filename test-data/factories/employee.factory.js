@@ -1,14 +1,20 @@
+import { randomUUID, randomInt } from "node:crypto";
+
 export class EmployeeFactory {
   static create(overrides = {}) {
-    const uniqueId = Date.now().toString().slice(-6);
+    const uniqueSuffix = randomUUID().slice(0, 8);
 
     return {
       firstName: "Hanna",
       middleName: "Automation",
-      lastName: "Hetman",
-      employeeId: uniqueId,
+      lastName: `Hetman_${uniqueSuffix}`,
+      employeeId: this.createEmployeeId(),
       ...overrides,
     };
+  }
+
+  static createEmployeeId() {
+    return randomInt(100000000, 1000000000).toString();
   }
 }
 

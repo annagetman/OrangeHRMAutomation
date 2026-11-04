@@ -63,6 +63,10 @@ The project focuses on login, dashboard, and employee management (PIM) functiona
 │   ├── LoginPage.js
 │   ├── DashboardPage.js
 │   └── PIMPage.js
+├── test-data/
+│   ├── factories/
+│   │   └── employee.factory.js
+│   └── test-data.constants.js
 ├── tests/
 │   ├── api/
 │   │   └── pim-api.spec.js
