@@ -13,6 +13,12 @@ export class PIMApiClient {
     });
   }
 
+  getPersonalDetails(empNumber) {
+    return this.request.get(
+      `${this.baseUrl}/employees/${empNumber}/personal-details`,
+    );
+  }
+
   createEmployee({ firstName, middleName = "", lastName, employeeId }) {
     return this.request.post(`${this.baseUrl}/employees`, {
       data: {

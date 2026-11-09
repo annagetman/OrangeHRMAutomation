@@ -1,5 +1,4 @@
 import { test, expect } from "../../fixtures/test";
-import { EmployeeFactory } from "../../test-data/factories/employee.factory";
 
 test.describe("PIM API + UI integration", () => {
   test("Employee created via API is visible in UI", async ({

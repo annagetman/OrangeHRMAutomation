@@ -5,54 +5,71 @@ import { PIMPage } from "../pages/PIMPage";
 import { BasePage } from "../pages/BasePage";
 import { PIMApiClient } from "../api/clients/PIMApiClient";
 import { EmployeeFactory } from "../test-data/factories/employee.factory";
+import { AdminApiClient } from "../api/clients/AdminApiClient";
 
 export const test = base.extend({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },
 
-authenticatedPimApi: async ({ page, loginPage }, use) => {
-  if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
-    throw new Error("Admin credentials are missing in .env");
-  }
+  authenticatedPimApi: async ({ page, loginPage }, use) => {
+    if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+      throw new Error("Admin credentials are missing in .env");
+    }
 
-  await loginPage.open();
+    await loginPage.open();
 
-  await loginPage.login(
-    process.env.ADMIN_USERNAME,
-    process.env.ADMIN_PASSWORD
-  );
+    await loginPage.login(
+      process.env.ADMIN_USERNAME,
+      process.env.ADMIN_PASSWORD,
+    );
 
-  // Wait until login is completed
-await page.waitForURL(/\/dashboard(\/|$)/);
+    await expect(page).toHaveURL(/\/dashboard/);
 
-  console.log("Login successful:", page.url());
+    const pimApi = new PIMApiClient(page.request);
 
-  const pimApi = new PIMApiClient(page.request);
+    await use(pimApi);
+  },
 
-  await use(pimApi);
-},
+  adminApi: async ({ page, authenticatedPimApi }, use) => {
+    const adminApi = new AdminApiClient(page.request);
+
+    await use(adminApi);
+  },
+
+  essPimApi: async ({ page, loginPage }, use) => {
+    if (!process.env.ESS_USERNAME || !process.env.ESS_PASSWORD) {
+      throw new Error("ESS credentials are missing in .env");
+    }
+
+    await loginPage.open();
+
+    await loginPage.login(process.env.ESS_USERNAME, process.env.ESS_PASSWORD);
+
+    const errorMessage = page.locator(".oxd-alert-content-text");
+
+    if (await errorMessage.isVisible()) {
+      console.log("Login error:", await errorMessage.innerText());
+    }
+
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    const pimApi = new PIMApiClient(page.request);
+
+    await use(pimApi);
+  },
 
   createdEmployee: async ({ authenticatedPimApi }, use) => {
     const employee = EmployeeFactory.create();
 
-    // Setup: create employee
     const response = await authenticatedPimApi.createEmployee(employee);
 
     if (!response.ok()) {
-      const errorBody = await response.text();
-
-      throw new Error(
-        `Failed to create employee: ${response.status()}, ${errorBody}`,
-      );
+      throw new Error(`Failed to create employee: ${response.status()}`);
     }
 
     const body = await response.json();
-    const empNumber = body?.data?.empNumber;
-
-    if (empNumber == null) {
-      throw new Error("Employee ID was not returned by API");
-    }
+    const empNumber = body.data.empNumber;
 
     try {
       await use({
@@ -60,15 +77,12 @@ await page.waitForURL(/\/dashboard(\/|$)/);
         empNumber,
       });
     } finally {
-      // Teardown: delete employee
       const deleteResponse =
         await authenticatedPimApi.deleteEmployee(empNumber);
 
       if (!deleteResponse.ok()) {
-        const errorBody = await deleteResponse.text();
-
         throw new Error(
-          `Failed to delete employee ${empNumber}: ${deleteResponse.status()}, ${errorBody}`,
+          `Failed to delete employee: ${deleteResponse.status()}`,
         );
       }
     }
@@ -88,6 +102,14 @@ await page.waitForURL(/\/dashboard(\/|$)/);
 
   pimApi: async ({ page }, use) => {
     await use(new PIMApiClient(page.request));
+  },
+
+  adminApi: async ({ authenticatedPimApi }, use) => {
+    // Використовуємо той самий авторизований browser context,
+    // у якому вже виконано Admin login.
+    const adminApi = new AdminApiClient(authenticatedPimApi.request);
+
+    await use(adminApi);
   },
 });
 

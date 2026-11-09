@@ -121,17 +121,19 @@ export class PIMPage extends BasePage {
   }
 
   async verifyEmployeeInTable({ id, firstAndMiddleName, lastName }) {
-    const row = this.page.locator(".oxd-table-row", {
-      has: this.page.locator(".oxd-table-cell", { hasText: id }),
+    const row = this.page.getByRole("row").filter({
+      has: this.page.getByRole("cell", {
+        name: id,
+        exact: true,
+      }),
     });
 
+    await expect(row).toHaveCount(1);
     await expect(row).toBeVisible();
 
-    const cells = row.locator(".oxd-table-cell");
+    const cells = row.getByRole("cell");
 
-    if (id) {
-      await expect(cells.nth(1)).toHaveText(id);
-    }
+    await expect(cells.nth(1)).toHaveText(id);
 
     if (firstAndMiddleName) {
       await expect(cells.nth(2)).toHaveText(firstAndMiddleName);
@@ -141,6 +143,7 @@ export class PIMPage extends BasePage {
       await expect(cells.nth(3)).toHaveText(lastName);
     }
   }
+
   async verifyEmptyEmployeeList() {
     const tableRows = this.page.locator(".oxd-table-body .oxd-table-card");
     await expect(tableRows).toHaveCount(0);
