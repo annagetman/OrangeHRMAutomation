@@ -29,15 +29,18 @@ jobs:
         run: |
           if [ -z "$ADMIN_USERNAME" ]; then echo "ADMIN_USERNAME is missing"; else echo "ADMIN_USERNAME is set"; fi
           if [ -z "$ADMIN_PASSWORD" ]; then echo "ADMIN_PASSWORD is missing"; else echo "ADMIN_PASSWORD is set"; fi
+          if [ -z "$ESS_TEST_PASSWORD" ]; then echo "ESS_TEST_PASSWORD is missing"; else echo "ESS_TEST_PASSWORD is set"; fi
         env:
           ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ESS_TEST_PASSWORD: ${{ secrets.ESS_TEST_PASSWORD }}
 
       - name: Run Playwright tests
         run: npm test
         env:
           ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ESS_TEST_PASSWORD: ${{ secrets.ESS_TEST_PASSWORD }}
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
