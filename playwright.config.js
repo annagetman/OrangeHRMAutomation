@@ -40,16 +40,28 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      dependencies: ["setup"],
+      testIgnore: /auth\.setup\.js/,
     },
 
     {
       name: "firefox",
       use: { ...devices["Desktop Firefox"] },
+      dependencies: ["setup"],
+      testIgnore: /auth\.setup\.js/,
     },
 
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
+      dependencies: ["setup"],
+      testIgnore: /auth\.setup\.js/,
+    },
+
+    {
+      name: "setup",
+      testMatch: /auth\.setup\.js/,
+      use: { ...devices["Desktop Chrome"] },
     },
 
     /* Test against mobile viewports. */
