@@ -31,7 +31,7 @@ export const test = base.extend({
     await use(pimApi);
   },
 
-  adminApi: async ({ page, authenticatedPimApi }, use) => {
+  adminApi: async ({ page }, use) => {
     const adminApi = new AdminApiClient(page.request);
 
     await use(adminApi);
