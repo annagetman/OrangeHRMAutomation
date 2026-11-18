@@ -18,7 +18,6 @@ export const test = base.extend({
     }
 
     await loginPage.open();
-
     await loginPage.login(
       process.env.ADMIN_USERNAME,
       process.env.ADMIN_PASSWORD,
@@ -29,12 +28,6 @@ export const test = base.extend({
     const pimApi = new PIMApiClient(page.request);
 
     await use(pimApi);
-  },
-
-  adminApi: async ({ page }, use) => {
-    const adminApi = new AdminApiClient(page.request);
-
-    await use(adminApi);
   },
 
   essPimApi: async ({ page, loginPage }, use) => {
@@ -105,8 +98,6 @@ export const test = base.extend({
   },
 
   adminApi: async ({ authenticatedPimApi }, use) => {
-    // Використовуємо той самий авторизований browser context,
-    // у якому вже виконано Admin login.
     const adminApi = new AdminApiClient(authenticatedPimApi.request);
 
     await use(adminApi);

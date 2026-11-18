@@ -1,4 +1,3 @@
-
 import { test as setup, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -24,8 +23,19 @@ setup("authenticate as admin", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/dashboard/);
 
+  const dashboardHeading = page.getByRole("heading", {
+    level: 6,
+    name: "Dashboard",
+    exact: true,
+  });
+
+  await expect(dashboardHeading).toBeVisible();
+
   fs.mkdirSync(path.dirname(authFile), { recursive: true });
+
   await page.context().storageState({
     path: authFile,
   });
+
+  console.log("Admin authentication state saved successfully.");
 });
