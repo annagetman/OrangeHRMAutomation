@@ -231,6 +231,32 @@ test.describe("PIM API - Negative", () => {
     expect(body.data).toHaveLength(0);
     expect(body.meta.total).toBe(0);
   });
+
+  test("Update nonexistent employee", async ({ authenticatedPimApi }) => {
+    const nonexistentEmpNumber = 999999999;
+
+    const updatedEmployee = {
+      firstName: "Hanna",
+      middleName: "",
+      lastName: "Updated",
+      employeeId: "123456789",
+      otherId: "",
+      drivingLicenseNo: "",
+      drivingLicenseExpiredDate: null,
+      gender: null,
+      birthday: null,
+    };
+
+    const response = await authenticatedPimApi.updateEmployee(
+      nonexistentEmpNumber,
+      updatedEmployee,
+    );
+
+    console.log("Status:", response.status());
+    console.log("Response:", await response.json());
+
+    expect(422).toBe(response.status());
+  });
 });
 
 test("Unauthorized request", async () => {

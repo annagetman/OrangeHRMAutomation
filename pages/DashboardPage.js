@@ -1,6 +1,9 @@
-export class DashboardPage {
+import { BasePage } from "./BasePage";
+
+export class DashboardPage extends BasePage {
   constructor(page) {
-    this.page = page;
+    super(page);
+
     this.dashboardHeading = page.getByRole("heading", {
       level: 6,
       name: "Dashboard",
@@ -9,7 +12,7 @@ export class DashboardPage {
   }
 
   async openDashboard() {
-    await this.page.goto("dashboard");
+    await this.page.goto("dashboard/index");
   }
 
   getSectionTitle(name) {

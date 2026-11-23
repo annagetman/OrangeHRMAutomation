@@ -9,18 +9,20 @@ setup("authenticate as admin", async ({ page }) => {
     throw new Error("Admin credentials are missing in .env");
   }
 
-  await page.goto("auth/login");
+  const response = await page.goto("auth/login");
 
-  await page.getByPlaceholder("Username").fill(
-    process.env.ADMIN_USERNAME
-  );
+console.log("Login response status:", response?.status());
+console.log("Current URL:", page.url());
 
-  await page.getByPlaceholder("Password").fill(
-    process.env.ADMIN_PASSWORD
-  );
+const usernameInput = page.getByPlaceholder("Username");
 
-  await page.getByRole("button", { name: "Login" }).click();
+await expect(usernameInput).toBeVisible({
+  timeout: 15000,
+});
 
+await usernameInput.fill(process.env.ADMIN_USERNAME);
+await page.getByPlaceholder("Password").fill(process.env.ADMIN_PASSWORD);
+await page.getByRole("button", { name: "Login" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
 
   const dashboardHeading = page.getByRole("heading", {
@@ -36,6 +38,22 @@ setup("authenticate as admin", async ({ page }) => {
   await page.context().storageState({
     path: authFile,
   });
+  const cookies = await page.context().cookies();
+
+console.log(
+  "Saved auth cookies:",
+  cookies.map(({ name, domain, expires, sameSite, secure, httpOnly }) => ({
+    name,
+    domain,
+    expires,
+    sameSite,
+    secure,
+    httpOnly,
+  })),
+);
+  await page.reload();
+  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(dashboardHeading).toBeVisible();
 
   console.log("Admin authentication state saved successfully.");
 });
