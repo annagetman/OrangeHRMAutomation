@@ -1,7 +1,8 @@
 export class PIMApiClient {
   constructor(request) {
     this.request = request;
-    this.baseUrl = "https://opensource-demo.orangehrmlive.com/web/api/v2/pim";
+    this.baseUrl =
+      "https://opensource-demo.orangehrmlive.com/web/api/v2/pim";
   }
 
   searchEmployee(nameOrId) {
@@ -19,7 +20,12 @@ export class PIMApiClient {
     );
   }
 
-  createEmployee({ firstName, middleName = "", lastName, employeeId }) {
+  createEmployee({
+    firstName,
+    middleName = "",
+    lastName,
+    employeeId,
+  }) {
     return this.request.post(`${this.baseUrl}/employees`, {
       data: {
         firstName,
@@ -30,7 +36,7 @@ export class PIMApiClient {
     });
   }
 
-  async updateEmployee(empNumber, employee) {
+  updateEmployee(empNumber, employee) {
     return this.request.put(
       `${this.baseUrl}/employees/${empNumber}/personal-details`,
       {
@@ -39,7 +45,7 @@ export class PIMApiClient {
     );
   }
 
-  async deleteEmployee(empNumbers) {
+  deleteEmployee(empNumbers) {
     return this.request.delete(`${this.baseUrl}/employees`, {
       data: {
         ids: Array.isArray(empNumbers) ? empNumbers : [empNumbers],

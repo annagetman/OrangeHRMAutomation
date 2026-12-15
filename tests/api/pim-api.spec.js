@@ -7,18 +7,21 @@ test.describe("PIM API", () => {
     authenticatedPimApi,
   }) => {
     const employee = EmployeeFactory.create();
+
     expect(employee.employeeId).toBeTruthy();
 
     let empNumber;
 
     try {
-      const response = await authenticatedPimApi.createEmployee(employee);
+      const response =
+        await authenticatedPimApi.createEmployee(employee);
 
-      expect(response.status()).toBe(200);
+      expect(
+        response.status(),
+        `Create employee failed: ${response.status()} ${await response.text()}`,
+      ).toBe(200);
 
       const body = await response.json();
-      console.log("Employee data:", employee);
-      console.log("API response:", body);
       empNumber = body.data.empNumber;
 
       expect(body.data.firstName).toBe(employee.firstName);
@@ -30,7 +33,10 @@ test.describe("PIM API", () => {
         const deleteResponse =
           await authenticatedPimApi.deleteEmployee(empNumber);
 
-        expect(deleteResponse.status()).toBe(200);
+        expect(
+          deleteResponse.status(),
+          `Delete employee failed: ${deleteResponse.status()} ${await deleteResponse.text()}`,
+        ).toBe(200);
       }
     }
   });
@@ -44,6 +50,7 @@ test.describe("PIM API", () => {
     );
 
     expect(response.status()).toBe(200);
+
     const body = await response.json();
 
     expect(body.meta.total).toBe(1);
@@ -69,36 +76,70 @@ test.describe("PIM API", () => {
       birthday: null,
     };
 
-    const updateResponse = await authenticatedPimApi.updateEmployee(
-      createdEmployee.empNumber,
-      updatedEmployee,
-    );
+    const updateResponse =
+      await authenticatedPimApi.updateEmployee(
+        createdEmployee.empNumber,
+        updatedEmployee,
+      );
 
-    expect(updateResponse.status()).toBe(200);
+    expect(
+      updateResponse.status(),
+      `Update employee failed: ${updateResponse.status()} ${await updateResponse.text()}`,
+    ).toBe(200);
+
     const updatedBody = await updateResponse.json();
 
-    expect(updatedBody.data.empNumber).toBe(createdEmployee.empNumber);
-    expect(updatedBody.data.firstName).toBe(updatedEmployee.firstName);
-    expect(updatedBody.data.employeeId).toBe(createdEmployee.employeeId);
+    expect(updatedBody.data.empNumber).toBe(
+      createdEmployee.empNumber,
+    );
+    expect(updatedBody.data.firstName).toBe(
+      updatedEmployee.firstName,
+    );
+    expect(updatedBody.data.employeeId).toBe(
+      createdEmployee.employeeId,
+    );
+
+    // Verify updated employee through GET
+    const getResponse = await authenticatedPimApi.searchEmployee(
+      createdEmployee.employeeId,
+    );
+
+    expect(getResponse.status()).toBe(200);
+
+    const getBody = await getResponse.json();
+
+    expect(getBody.data).toHaveLength(1);
+    expect(getBody.data[0].firstName).toBe(
+      updatedEmployee.firstName,
+    );
+    expect(getBody.data[0].lastName).toBe(
+      updatedEmployee.lastName,
+    );
+    expect(getBody.data[0].employeeId).toBe(
+      updatedEmployee.employeeId,
+    );
   });
 
   test("Delete employee through API - DELETE", async ({
     authenticatedPimApi,
   }) => {
     const employee = EmployeeFactory.create();
+
     let empNumber;
     let deleted = false;
 
     try {
-      // Create employee
-      const createResponse = await authenticatedPimApi.createEmployee(employee);
+      const createResponse =
+        await authenticatedPimApi.createEmployee(employee);
 
-      expect(createResponse.status()).toBe(200);
+      expect(
+        createResponse.status(),
+        `Create employee failed: ${createResponse.status()} ${await createResponse.text()}`,
+      ).toBe(200);
 
       const createdBody = await createResponse.json();
       empNumber = createdBody.data.empNumber;
 
-      // Delete employee
       const deleteResponse =
         await authenticatedPimApi.deleteEmployee(empNumber);
 
@@ -110,9 +151,10 @@ test.describe("PIM API", () => {
       expect(deleteBody.data).toContain(String(empNumber));
 
       // Verify employee no longer exists
-      const searchResponse = await authenticatedPimApi.searchEmployee(
-        employee.employeeId,
-      );
+      const searchResponse =
+        await authenticatedPimApi.searchEmployee(
+          employee.employeeId,
+        );
 
       expect(searchResponse.status()).toBe(200);
 
@@ -121,24 +163,29 @@ test.describe("PIM API", () => {
       expect(searchBody.data).toHaveLength(0);
       expect(searchBody.meta.total).toBe(0);
     } finally {
-      // Cleanup if deletion did not succeed
       if (empNumber !== undefined && !deleted) {
         const cleanupResponse =
           await authenticatedPimApi.deleteEmployee(empNumber);
 
-        expect(cleanupResponse.status()).toBe(200);
+        expect(
+          cleanupResponse.status(),
+          `Cleanup failed: ${cleanupResponse.status()} ${await cleanupResponse.text()}`,
+        ).toBe(200);
       }
     }
   });
 });
 
 test.describe("PIM API - Negative", () => {
-  test("Create employee without firstName", async ({ authenticatedPimApi }) => {
+  test("Create employee without firstName", async ({
+    authenticatedPimApi,
+  }) => {
     const employee = EmployeeFactory.create({
       firstName: "",
     });
 
-    const response = await authenticatedPimApi.createEmployee(employee);
+    const response =
+      await authenticatedPimApi.createEmployee(employee);
 
     expect(response.status()).toBe(422);
 
@@ -148,12 +195,15 @@ test.describe("PIM API - Negative", () => {
     expect(body.error.data.invalidParamKeys).toContain("firstName");
   });
 
-  test("Create employee without lastName", async ({ authenticatedPimApi }) => {
+  test("Create employee without lastName", async ({
+    authenticatedPimApi,
+  }) => {
     const employee = EmployeeFactory.create({
       lastName: "",
     });
 
-    const response = await authenticatedPimApi.createEmployee(employee);
+    const response =
+      await authenticatedPimApi.createEmployee(employee);
 
     expect(response.status()).toBe(422);
 
@@ -187,7 +237,9 @@ test.describe("PIM API - Negative", () => {
       empNumber = createdBody.data.empNumber;
 
       const duplicateResponse =
-        await authenticatedPimApi.createEmployee(duplicateEmployee);
+        await authenticatedPimApi.createEmployee(
+          duplicateEmployee,
+        );
 
       expect(duplicateResponse.status()).toBe(422);
 
@@ -195,7 +247,9 @@ test.describe("PIM API - Negative", () => {
 
       expect(duplicateBody.error.status).toBe("422");
       expect(duplicateBody.error.message).toBe("Invalid Parameter");
-      expect(duplicateBody.error.data.invalidParamKeys).toContain("employeeId");
+      expect(
+        duplicateBody.error.data.invalidParamKeys,
+      ).toContain("employeeId");
     } finally {
       if (empNumber !== undefined) {
         const deleteResponse =
@@ -212,7 +266,9 @@ test.describe("PIM API - Negative", () => {
     const nonexistentEmpNumber = 999999;
 
     const response =
-      await authenticatedPimApi.deleteEmployee(nonexistentEmpNumber);
+      await authenticatedPimApi.deleteEmployee(
+        nonexistentEmpNumber,
+      );
 
     expect(response.status()).toBe(404);
   });
@@ -222,7 +278,8 @@ test.describe("PIM API - Negative", () => {
   }) => {
     const employeeId = String(Date.now()).slice(-6);
 
-    const response = await authenticatedPimApi.searchEmployee(employeeId);
+    const response =
+      await authenticatedPimApi.searchEmployee(employeeId);
 
     expect(response.status()).toBe(200);
 
@@ -232,7 +289,9 @@ test.describe("PIM API - Negative", () => {
     expect(body.meta.total).toBe(0);
   });
 
-  test("Update nonexistent employee", async ({ authenticatedPimApi }) => {
+  test("Update nonexistent employee", async ({
+    authenticatedPimApi,
+  }) => {
     const nonexistentEmpNumber = 999999999;
 
     const updatedEmployee = {
@@ -247,15 +306,13 @@ test.describe("PIM API - Negative", () => {
       birthday: null,
     };
 
-    const response = await authenticatedPimApi.updateEmployee(
-      nonexistentEmpNumber,
-      updatedEmployee,
-    );
+    const response =
+      await authenticatedPimApi.updateEmployee(
+        nonexistentEmpNumber,
+        updatedEmployee,
+      );
 
-    console.log("Status:", response.status());
-    console.log("Response:", await response.json());
-
-    expect(422).toBe(response.status());
+    expect(response.status()).toBe(422);
   });
 });
 
@@ -266,7 +323,9 @@ test("Unauthorized request", async () => {
   try {
     const response = await unauthenticatedRequest.post(
       "https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/pim/employees",
-      { data: employee },
+      {
+        data: employee,
+      },
     );
 
     expect(response.status()).toBe(401);

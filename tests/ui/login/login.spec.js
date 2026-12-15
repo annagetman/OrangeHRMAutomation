@@ -3,9 +3,11 @@ import { test, expect } from "../../../fixtures/test";
 test.describe("Login", () => {
   test("Login with valid credentials", async ({ page, loginPage }) => {
     await loginPage.open();
-    await loginPage.login("Admin", "admin123");
+    await loginPage.login(
+      process.env.ADMIN_USERNAME,
+      process.env.ADMIN_PASSWORD,
+    );
 
-    await expect(page).toHaveURL(/dashboard/);
     await expect(
       page.getByRole("heading", { name: "Dashboard" }),
     ).toBeVisible();

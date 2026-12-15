@@ -8,6 +8,7 @@ test.describe("Dashboard - Authentication Positive", () => {
     dashboardPage,
   }) => {
     await loginPage.open();
+
     await loginPage.login(
       process.env.ADMIN_USERNAME,
       process.env.ADMIN_PASSWORD,
@@ -16,7 +17,9 @@ test.describe("Dashboard - Authentication Positive", () => {
     await expect(dashboardPage.dashboardHeading).toBeVisible();
 
     for (const title of expectedTitles) {
-      await expect(dashboardPage.getSectionTitle(title)).toBeVisible();
+      await expect(
+        dashboardPage.getSectionTitle(title),
+      ).toBeVisible();
     }
   });
 });

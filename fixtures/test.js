@@ -36,14 +36,10 @@ export const test = base.extend({
     }
 
     await loginPage.open();
-
-    await loginPage.login(process.env.ESS_USERNAME, process.env.ESS_PASSWORD);
-
-    const errorMessage = page.locator(".oxd-alert-content-text");
-
-    if (await errorMessage.isVisible()) {
-      console.log("Login error:", await errorMessage.innerText());
-    }
+    await loginPage.login(
+      process.env.ESS_USERNAME,
+      process.env.ESS_PASSWORD,
+    );
 
     await expect(page).toHaveURL(/\/dashboard/);
 
@@ -55,14 +51,23 @@ export const test = base.extend({
   createdEmployee: async ({ authenticatedPimApi }, use) => {
     const employee = EmployeeFactory.create();
 
-    const response = await authenticatedPimApi.createEmployee(employee);
+    const response =
+      await authenticatedPimApi.createEmployee(employee);
 
     if (!response.ok()) {
-      throw new Error(`Failed to create employee: ${response.status()}`);
+      throw new Error(
+        `Failed to create employee: ${response.status()} ${await response.text()}`,
+      );
     }
 
     const body = await response.json();
     const empNumber = body.data.empNumber;
+
+    if (empNumber === undefined || empNumber === null) {
+      throw new Error(
+        "Employee was created, but empNumber is missing in API response",
+      );
+    }
 
     try {
       await use({
@@ -75,7 +80,7 @@ export const test = base.extend({
 
       if (!deleteResponse.ok()) {
         throw new Error(
-          `Failed to delete employee: ${deleteResponse.status()}`,
+          `Failed to delete employee: ${deleteResponse.status()} ${await deleteResponse.text()}`,
         );
       }
     }
@@ -98,7 +103,9 @@ export const test = base.extend({
   },
 
   adminApi: async ({ authenticatedPimApi }, use) => {
-    const adminApi = new AdminApiClient(authenticatedPimApi.request);
+    const adminApi = new AdminApiClient(
+      authenticatedPimApi.request,
+    );
 
     await use(adminApi);
   },
