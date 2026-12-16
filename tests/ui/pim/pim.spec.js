@@ -7,12 +7,7 @@ test.describe("PIM page verification", () => {
     await loginPage.login("Admin", "admin123");
     await pimPage.openPIM();
 
-    await expect(
-      pimPage.page.getByRole("heading", {
-        level: 5,
-        name: "Employee Information",
-      }),
-    ).toBeVisible();
+    await expect(pimPage.employeeInfoTitle).toBeVisible();
   });
 
   test("Verify UI PIM page", async ({ pimPage }) => {
@@ -48,57 +43,60 @@ test.describe("PIM page verification", () => {
   test("Create employee and verify generated ID", async ({ pimPage }) => {
     await pimPage.addButton.click();
 
-  await expect(
-    pimPage.page.getByRole("heading", {
-      level: 6,
-      name: "Add Employee",
-    }),
-  ).toBeVisible();
+    await expect(
+      pimPage.page.getByRole("heading", {
+        level: 6,
+        name: "Add Employee",
+      }),
+    ).toBeVisible();
 
-  const employee = EmployeeFactory.create({
-    middleName: "Middle",
-  });
+    const employee = EmployeeFactory.create({
+      middleName: "Middle",
+    });
 
-  await pimPage.firstNameAddEmployeeInput.fill(employee.firstName);
-  await pimPage.middleNameAddEmployeeInput.fill(employee.middleName);
-  await pimPage.lastNameAddEmployeeInput.fill(employee.lastName);
+    await pimPage.firstNameAddEmployeeInput.fill(employee.firstName);
+    await pimPage.middleNameAddEmployeeInput.fill(employee.middleName);
+    await pimPage.lastNameAddEmployeeInput.fill(employee.lastName);
 
-  const addedEmployeeId =
-    await pimPage.employeeIdAddEmployeeInput.inputValue();
+    const addedEmployeeId =
+      await pimPage.employeeIdAddEmployeeInput.inputValue();
 
-  await expect(pimPage.employeeIdAddEmployeeInput)
-    .not.toBeEmpty();
+    await expect(pimPage.employeeIdAddEmployeeInput).not.toBeEmpty();
 
-  await pimPage.clickSaveButton("Add Employee");
+    await pimPage.clickSaveButton("Add Employee");
 
-  await expect(
-    pimPage.page.getByRole("heading", {
-      level: 6,
-      name: "Personal Details",
-    }),
-  ).toBeVisible({ timeout: 15000 });
+    await expect(
+      pimPage.page.getByRole("heading", {
+        level: 6,
+        name: "Personal Details",
+      }),
+    ).toBeVisible({ timeout: 15000 });
 
-  await expect(pimPage.employeeIdPersonalDetailsInput)
-    .toHaveValue(addedEmployeeId);
+    await expect(pimPage.employeeIdPersonalDetailsInput).toHaveValue(
+      addedEmployeeId,
+    );
 
-  await expect(pimPage.employeeNamePersonalDetailsInput)
-    .toHaveValue(employee.firstName);
+    await expect(pimPage.employeeNamePersonalDetailsInput).toHaveValue(
+      employee.firstName,
+    );
 
-  await expect(pimPage.employeeMiddleNamePersonalDetailsInput)
-    .toHaveValue(employee.middleName);
+    await expect(pimPage.employeeMiddleNamePersonalDetailsInput).toHaveValue(
+      employee.middleName,
+    );
 
-  await expect(pimPage.employeeLastNamePersonalDetailsInput)
-    .toHaveValue(employee.lastName);
+    await expect(pimPage.employeeLastNamePersonalDetailsInput).toHaveValue(
+      employee.lastName,
+    );
 
-  await pimPage.employeeListPIMHeaderTab.click();
+    await pimPage.employeeListPIMHeaderTab.click();
 
-  await pimPage.employeeIdInput.fill(addedEmployeeId);
-  await pimPage.searchButton.click();
+    await pimPage.employeeIdInput.fill(addedEmployeeId);
+    await pimPage.searchButton.click();
 
-  await pimPage.verifyEmployeeInTable({
-    id: addedEmployeeId,
-    firstAndMiddleName: `${employee.firstName} ${employee.middleName}`,
-    lastName: employee.lastName,
+    await pimPage.verifyEmployeeInTable({
+      id: addedEmployeeId,
+      firstAndMiddleName: `${employee.firstName} ${employee.middleName}`,
+      lastName: employee.lastName,
     });
   });
 
@@ -112,3 +110,4 @@ test.describe("PIM page verification", () => {
     await pimPage.verifyEmptyEmployeeList();
   });
 });
+

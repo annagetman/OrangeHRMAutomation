@@ -56,3 +56,80 @@ test.describe("PIM API + UI integration", () => {
     });
   });
 });
+
+test.describe("PIM - Edit Employee", () => {
+  test("Update employee details through UI and verify changes through API", async ({
+    pimPage,
+    createdEmployee,
+    authenticatedPimApi,
+  }) => {
+    await pimPage.openPIM();
+
+    await pimPage.searchEmployee(createdEmployee.employeeId);
+
+    await pimPage.verifyEmployeeInTable({
+      id: createdEmployee.employeeId,
+      firstAndMiddleName: `${createdEmployee.firstName} ${createdEmployee.middleName}`,
+      lastName: createdEmployee.lastName,
+    });
+
+    await pimPage.getEditEmployeeButton(createdEmployee.employeeId).click();
+
+    const personalDetailsHeading = pimPage.page.getByRole("heading", {
+      level: 6,
+      name: "Personal Details",
+    });
+
+    await expect(personalDetailsHeading).toBeVisible();
+    await expect(pimPage.employeeNamePersonalDetailsInput).toHaveValue(
+      createdEmployee.firstName,
+    );
+    await expect(pimPage.employeeLastNamePersonalDetailsInput).toHaveValue(
+      createdEmployee.lastName,
+    );
+
+    const updatedFirstName = "UpdatedFirstName";
+    const updatedLastName = "UpdatedLastName";
+
+    await pimPage.employeeNamePersonalDetailsInput.fill(updatedFirstName);
+    await expect(pimPage.employeeNamePersonalDetailsInput).toHaveValue(
+      updatedFirstName,
+    );
+
+    await pimPage.employeeLastNamePersonalDetailsInput.fill(updatedLastName);
+    await expect(pimPage.employeeLastNamePersonalDetailsInput).toHaveValue(
+      updatedLastName,
+    );
+
+    // Wait for PUT response before clicking Save
+    const saveResponsePromise = pimPage.page.waitForResponse(
+      (response) =>
+        response
+          .url()
+          .includes(
+            `/employees/${createdEmployee.empNumber}/personal-details`,
+          ) && response.request().method() === "PUT",
+    );
+
+    await pimPage.saveRequiredFieldsButton.click();
+
+    const saveResponse = await saveResponsePromise;
+    expect(saveResponse.status()).toBe(200);
+
+    const saveBody = await saveResponse.json();
+
+    expect(saveBody.data.firstName).toBe(updatedFirstName);
+    expect(saveBody.data.lastName).toBe(updatedLastName);
+
+    const response = await authenticatedPimApi.getPersonalDetails(
+      createdEmployee.empNumber,
+    );
+
+    expect(response.status()).toBe(200);
+
+    const body = await response.json();
+
+    expect(body.data.firstName).toBe(updatedFirstName);
+    expect(body.data.lastName).toBe(updatedLastName);
+  });
+});

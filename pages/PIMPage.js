@@ -39,6 +39,10 @@ export class PIMPage extends BasePage {
 
     this.searchButton = page.getByRole("button", { name: "Search" });
     this.resetButton = page.getByRole("button", { name: "Reset" });
+    this.saveRequiredFieldsButton = page
+      .locator(".oxd-form-actions")
+      .filter({ hasText: "* Required" })
+      .getByRole("button", { name: "Save" });
 
     //Add Employee Section
     this.firstNameAddEmployeeInput = page
@@ -62,6 +66,7 @@ export class PIMPage extends BasePage {
     this.employeeNamePersonalDetailsInput = page.locator(
       ".orangehrm-firstname",
     );
+
     this.employeeMiddleNamePersonalDetailsInput = page.locator(
       ".orangehrm-middlename",
     );
@@ -147,5 +152,20 @@ export class PIMPage extends BasePage {
   async verifyEmptyEmployeeList() {
     const tableRows = this.page.locator(".oxd-table-body .oxd-table-card");
     await expect(tableRows).toHaveCount(0);
+  }
+
+  getEmployeeRow(employeeId) {
+    return this.page.getByRole("row").filter({
+      has: this.page.getByRole("cell", {
+        name: employeeId,
+        exact: true,
+      }),
+    });
+  }
+
+  getEditEmployeeButton(employeeId) {
+    return this.getEmployeeRow(employeeId).locator(
+      "button:has(.bi-pencil-fill)",
+    );
   }
 }
